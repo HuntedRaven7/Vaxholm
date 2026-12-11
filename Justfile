@@ -33,6 +33,7 @@ build profile:
     args+=(--image-version "$(date -u +%Y%m%d%H%M%S)" -f)
     if [[ "{{use_container}}" == 1 ]]; then
         just build-container-image
+        args+=(--tools-tree=)
         exec podman run --rm --security-opt label=disable --privileged \
             -v "$PWD:/work" -w /work {{container_image}} \
             bash -c 'mkosi -f clean && exec mkosi "$@"' mkosi "${args[@]}"
@@ -50,6 +51,7 @@ build-testing profile:
     args+=(--image-version "$(date -u +%Y%m%d%H%M%S)" -f)
     if [[ "{{use_container}}" == 1 ]]; then
         just build-container-image
+        args+=(--tools-tree=)
         exec podman run --rm --security-opt label=disable --privileged \
             -v "$PWD:/work" -w /work {{container_image}} \
             bash -c 'mkosi -f clean && exec mkosi "$@"' mkosi "${args[@]}"
