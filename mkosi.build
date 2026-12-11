@@ -1,6 +1,9 @@
 #!/bin/bash
 set -euxo pipefail
 
+# Only the workstation image builds vendored packages.
+[[ ${PROFILES:-} == *workstation* ]] || exit 0
+
 # mkosi's build image runs as root and cannot switch to another UID inside its
 # user namespace. /usr/bin is read-only, so patch a writable copy of makepkg.
 bindir=$(mktemp -d /tmp/vaxholm-bin.XXXXXX)
