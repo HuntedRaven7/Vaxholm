@@ -100,9 +100,9 @@ jobs:
           VAXHOLM_BUILD_CONTAINER: "0"
         run: |
           if [[ "$CHANNEL" == testing ]]; then
-            sudo env PATH="$PATH" just build-testing ${{ matrix.profile }}
+            sudo env PATH="$PATH" VAXHOLM_BUILD_CONTAINER=0 just build-testing ${{ matrix.profile }}
           else
-            sudo env PATH="$PATH" just build ${{ matrix.profile }}
+            sudo env PATH="$PATH" VAXHOLM_BUILD_CONTAINER=0 just build ${{ matrix.profile }}
           fi
       - name: Save mkosi cache
         if: always()
