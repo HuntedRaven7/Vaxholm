@@ -94,6 +94,7 @@ jobs:
         run: sudo chmod -R a+rwX mkosi.cache /var/cache/pacman 2>/dev/null || true
       - uses: actions/cache/save@v4
         if: always()
+        continue-on-error: true
         with:
           path: |
             mkosi.cache
