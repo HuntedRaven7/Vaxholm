@@ -1,13 +1,12 @@
 #!/bin/bash
 set -euxo pipefail
 
-# makepkg refuses root, so build as an unprivileged user inside the build image.
+# makepkg refuses root. All makedepends are installed via BuildPackages=, so
+# --nodeps is enough and no sudoers file is needed in the read-only build tree.
 if ! id builder >/dev/null 2>&1; then
-    useradd --create-home builder
+    useradd -M -d /tmp/builder -s /bin/bash builder
 fi
-install -d -m 0755 /etc/sudoers.d
-printf 'builder ALL=(ALL) NOPASSWD: ALL\n' > /etc/sudoers.d/99-vaxholm-builder
-chmod 0440 /etc/sudoers.d/99-vaxholm-builder
+install -d -o builder -g builder -m 0700 /tmp/builder
 
 work=$(mktemp -d /tmp/vaxholm-packages.XXXXXX)
 cp -a "$SRCDIR/packages/." "$work/"
@@ -17,7 +16,7 @@ for pkgdir in "$work"/*; do
     [[ -f "$pkgdir/PKGBUILD" ]] || continue
     (
         cd "$pkgdir"
-        runuser -u builder -- env HOME=/home/builder makepkg --syncdeps --noconfirm --skippgpcheck
+        runuser -u builder -- env HOME=/tmp/builder makepkg --nodeps --noconfirm --skippgpcheck
         cp ./*.pkg.tar.zst "$PACKAGEDIR/"
     )
 done
