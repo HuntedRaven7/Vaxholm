@@ -83,6 +83,8 @@ jobs:
             mkosi genkey
           fi
       - name: Build image
+        env:
+          VAXHOLM_BUILD_CONTAINER: "0"
         run: |
           if [[ "$CHANNEL" == testing ]]; then
             sudo env PATH="$PATH" just build-testing ${{ matrix.profile }}

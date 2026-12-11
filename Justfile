@@ -3,12 +3,24 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 mkosi := env_var_or_default("MKOSI", "mkosi")
 registry := env_var_or_default("IMAGE_REGISTRY", "ghcr.io/huntedraven7")
 output := "mkosi.output"
+use_container := env_var_or_default("VAXHOLM_BUILD_CONTAINER", "1")
+container_image := env_var_or_default("VAXHOLM_BUILD_IMAGE", "localhost/vaxholm-mkosi-build:latest")
 
 genkey:
-    {{mkosi}} genkey
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [[ "{{use_container}}" == 1 ]]; then
+        just build-container-image
+        exec podman run --rm --security-opt label=disable --privileged \
+            -v "$PWD:/work" -w /work {{container_image}} {{mkosi}} genkey
+    fi
+    exec {{mkosi}} genkey
 
 check:
     ./scripts/check.sh
+
+build-container-image:
+    podman build -t {{container_image}} -f Containerfile .
 
 build profile:
     #!/usr/bin/env bash
@@ -18,7 +30,13 @@ build profile:
     profiles+=("{{profile}}")
     args=()
     for p in "${profiles[@]}"; do args+=(--profile "$p"); done
-    exec {{mkosi}} "${args[@]}" --image-version "$(date -u +%Y%m%d%H%M%S)" -f
+    args+=(--image-version "$(date -u +%Y%m%d%H%M%S)" -f)
+    if [[ "{{use_container}}" == 1 ]]; then
+        just build-container-image
+        exec podman run --rm --security-opt label=disable --privileged \
+            -v "$PWD:/work" -w /work {{container_image}} {{mkosi}} "${args[@]}"
+    fi
+    exec {{mkosi}} "${args[@]}"
 
 build-testing profile:
     #!/usr/bin/env bash
@@ -28,7 +46,13 @@ build-testing profile:
     profiles+=("{{profile}}" testing)
     args=()
     for p in "${profiles[@]}"; do args+=(--profile "$p"); done
-    exec {{mkosi}} "${args[@]}" --image-version "$(date -u +%Y%m%d%H%M%S)" -f
+    args+=(--image-version "$(date -u +%Y%m%d%H%M%S)" -f)
+    if [[ "{{use_container}}" == 1 ]]; then
+        just build-container-image
+        exec podman run --rm --security-opt label=disable --privileged \
+            -v "$PWD:/work" -w /work {{container_image}} {{mkosi}} "${args[@]}"
+    fi
+    exec {{mkosi}} "${args[@]}"
 
 scan:
     ./scripts/scan.sh {{output}}
