@@ -1,9 +1,9 @@
 # Vaxholm
 
-Arch-based, image-based operating system built with [mkosi](https://github.com/systemd/mkosi). Two variants share one base layer:
+Arch-based, image-based operating system built with [mkosi](https://github.com/systemd/mkosi). It builds a server image and a workstation image on top of one shared base layer. The mkosi profile names are `server` and `common`:
 
-- `server`: headless, with SSH, podman and an oras-proxy quadlet for updates.
-- `common`: workstation, with Umbriel from git main, Quickshell, rofi, voxtype and the wider desktop package set.
+- `server`: headless server image with SSH, podman and an oras-proxy quadlet for updates.
+- `common`: workstation image with Umbriel from git main, Quickshell, rofi, voxtype and the wider desktop package set.
 
 There is no ISO build. mkosi has no ISO output format (upstream issue #1220), and the images are distributed as discoverable disk images through [oras-proxy](https://github.com/tulilirockz/oras-proxy). The first install writes a disk image to a device; later updates come from `systemd-sysupdate` over HTTP.
 
@@ -25,7 +25,7 @@ There is no ISO build. mkosi has no ISO output format (upstream issue #1220), an
 ```sh
 mkosi genkey              # once; keep mkosi.key private
 just check                # syntax and config checks
-just build server         # or: just build common
+just build server         # or: just build common (workstation)
 ```
 
 See [docs/INSTALL.md](docs/INSTALL.md) for first-install, updates, key handling and signing.
