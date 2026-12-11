@@ -59,6 +59,16 @@ jobs:
           curl -sSfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sudo sh -s -- -b /usr/local/bin
           curl -sSfL https://github.com/sigstore/cosign/releases/latest/download/cosign-linux-amd64 | sudo tee /usr/local/bin/cosign >/dev/null
           sudo chmod +x /usr/local/bin/cosign
+      - name: Render configuration
+        run: mkosi cat-config --debug > /dev/null
+      - name: Restore mkosi cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            mkosi.cache
+            /var/cache/pacman
+          key: vaxholm-${{ matrix.profile }}-${{ github.sha }}
+          restore-keys: vaxholm-${{ matrix.profile }}-
       - name: Restore signing keys
         env:
           MKOSI_KEY: ${{ secrets.MKOSI_KEY }}
@@ -78,6 +88,16 @@ jobs:
           else
             sudo env PATH="$PATH" just build ${{ matrix.profile }}
           fi
+      - name: Save mkosi cache
+        if: always()
+        run: sudo chmod -R a+rwX mkosi.cache /var/cache/pacman 2>/dev/null || true
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: |
+            mkosi.cache
+            /var/cache/pacman
+          key: vaxholm-${{ matrix.profile }}-${{ github.sha }}
       - name: SBOM and vulnerability scan
         run: just scan
       - name: Upload SBOM
