@@ -1,0 +1,43 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", ":pinDigests", ":semanticCommits"],
+  "labels": ["dependencies"],
+  "enabledManagers": ["github-actions", "custom.regex"],
+  "packageRules": [
+    {
+      "matchManagers": ["github-actions"],
+      "groupName": "github actions"
+    }
+  ],
+  "postUpgradeTasks": {
+    "commands": ["sed -i 's/^pkgrel=.*/pkgrel=1/' '{{packageFile}}'"],
+    "fileFilters": ["packages/**/PKGBUILD"],
+    "executionMode": "update"
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^packages/voxtype/PKGBUILD$/"],
+      "matchStrings": ["^pkgver=(?<currentValue>\\d+\\.\\d+\\.\\d+)$"],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "peteonrails/voxtype",
+      "extractVersionTemplate": "^v(?<version>.*)$",
+      "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^packages/ly/PKGBUILD$/"],
+      "matchStrings": ["^pkgver=(?<currentValue>\\d+\\.\\d+\\.\\d+)$"],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "fairyglade/ly",
+      "extractVersionTemplate": "^v(?<version>.*)$",
+      "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/(^|/)oras-proxy\\.container$/"],
+      "matchStrings": ["^Image=(?<depName>[^:]+):(?<currentValue>[^\\s]+)$"],
+      "datasourceTemplate": "docker"
+    }
+  ]
+}

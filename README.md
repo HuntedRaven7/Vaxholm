@@ -22,6 +22,7 @@ There is no ISO build. mkosi has no ISO output format (upstream issue #1220), an
 | `packages/` | vendored PKGBUILDs, built into a local pacman repository by `mkosi.build` |
 | `scripts/`, `Justfile` | check, scan, checksum and publish commands |
 | `.github/workflows/` | CI: config checks, build, SBOM, CVE scan, signing, publish |
+| `renovate.json` | Renovate rules for action digests, container image tags and PKGBUILD versions |
 
 ## Quick start
 
