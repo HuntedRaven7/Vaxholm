@@ -6,19 +6,35 @@ set -euxo pipefail
 bindir=$(mktemp -d /tmp/vaxholm-bin.XXXXXX)
 sed 's/EUID == 0/0/g' /usr/bin/makepkg > "$bindir/makepkg"
 chmod +x "$bindir/makepkg"
-arch=$(uname -m)
-cat > "$bindir/makepkg.conf" <<EOF
-CARCH=$arch
-CHOST=$arch-pc-linux-gnu
-CFLAGS='-O2 -pipe -fno-plt'
-CXXFLAGS='-O2 -pipe -fno-plt'
-LDFLAGS='-Wl,-O1,--sort-common,--as-needed,-z,relro,-z,now'
-MAKEFLAGS='-j$(nproc)'
+cat > "$bindir/makepkg.conf" <<'EOF'
+CARCH="x86_64"
+CHOST="x86_64-pc-linux-gnu"
+CFLAGS="-march=x86-64 -mtune=generic -O2 -pipe -fno-plt"
+CXXFLAGS="$CFLAGS -Wp,-D_GLIBCXX_ASSERTIONS"
+LDFLAGS="-Wl,-O1,--sort-common,--as-needed,-z,relro,-z,now"
+MAKEFLAGS="-j4"
+DLAGENTS=('file::/usr/bin/curl -qgC - -o %o %u'
+          'http::/usr/bin/curl -qgb "" -fLC - --retry 3 --retry-delay 3 -o %o %u'
+          'https::/usr/bin/curl -qgb "" -fLC - --retry 3 --retry-delay 3 -o %o %u')
+VCSCLIENTS=('git::git')
+BUILDENV=(!distcc color !ccache check !sign)
+OPTIONS=(strip docs !libtool !staticlibs emptydirs zipman purge !debug !lto)
+INTEGRITY_CHECK=(sha256)
+STRIP_BINARIES="--strip-all"
+STRIP_SHARED="--strip-unneeded"
+STRIP_STATIC="--strip-debug"
+MAN_DIRS=({usr{,/local}{,/share},opt/*}/{man,info})
+DOC_DIRS=(usr/{,local/}{,share/}{doc,gtk-doc} opt/*/{doc,gtk-doc})
+PURGE_TARGETS=(usr/{,share}/info/dir .packlist *.pod)
+COMPRESSGZ=(gzip -c -f -n)
+COMPRESSBZ2=(bzip2 -c -f)
+COMPRESSXZ=(xz -c -z -)
+COMPRESSZST=(zstd -c -z -q -)
+COMPRESSLZ4=(lz4 -q)
 PKGEXT='.pkg.tar.zst'
 SRCEXT='.src.tar.gz'
 PACKAGER='Vaxholm <root@localhost>'
-BUILDENV=(fakeroot !distcc color !ccache check !sign)
-OPTIONS=(strip docs !libtool !staticlibs emptydirs zipman purge !debug !lto)
+PACMAN_AUTH=()
 EOF
 export PATH="$bindir:$PATH"
 
