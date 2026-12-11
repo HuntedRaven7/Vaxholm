@@ -34,7 +34,7 @@ conflicts=('voxtype-bin' 'voxtype-git')
 backup=('etc/voxtype/config.toml')
 options=('!lto' '!debug')
 _srcname=voxtype
-source=("$_srcname::git+$url.git#tag=v$pkgver")
+source=("$_srcname::git+https://github.com/peteonrails/voxtype.git#tag=v$pkgver")
 b2sums=('SKIP')
 
 _cargo_in() {
