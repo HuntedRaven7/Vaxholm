@@ -2,6 +2,7 @@
 /mkosi.cache/
 /mkosi.builddir/
 /mkosi.tools/
+/mkosi.tools.manifest
 /.mkosi-private/
 /mkosi.key
 /mkosi.crt
