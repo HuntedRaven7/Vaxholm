@@ -1,6 +1,9 @@
 #!/bin/bash
 set -euxo pipefail
 
+# Cargo's cmake crate installs into OUT_DIR; mkosi's DESTDIR would relocate it.
+unset DESTDIR
+
 # Only the workstation image builds vendored packages.
 [[ ${PROFILES:-} == *workstation* ]] || exit 0
 
