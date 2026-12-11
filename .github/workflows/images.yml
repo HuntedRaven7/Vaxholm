@@ -23,7 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: systemd/mkosi@c1253d117691ed089b986adabb209c4830b631b7 # main
-      - uses: extractions/setup-just@e33e0265a09d6d736e2ee1e0eb685ef1d4669d50 # v3
+      - uses: extractions/setup-just@v3 # v3
       - name: Install linters
         run: |
           sudo apt-get update
@@ -51,7 +51,7 @@ jobs:
           echo "CHANNEL=$channel" >> "$GITHUB_ENV"
           echo "IMAGE_REGISTRY=$registry" >> "$GITHUB_ENV"
       - uses: systemd/mkosi@c1253d117691ed089b986adabb209c4830b631b7 # main
-      - uses: extractions/setup-just@e33e0265a09d6d736e2ee1e0eb685ef1d4669d50 # v3
+      - uses: extractions/setup-just@v3 # v3
       - uses: oras-project/setup-oras@ac735097e22fe643015b0d19645f7c9a69942128 # v2
       - name: Install scanners and cosign
         run: |
