@@ -1,16 +1,65 @@
 FROM archlinux:base-devel
 
 RUN pacman -Syu --noconfirm --needed \
+        alsa-lib \
+        base-devel \
         btrfs-progs \
+        cairo \
+        cargo \
+        clang \
+        cli11 \
+        cmake \
+        cpptrace \
+        curl \
         dosfstools \
         erofs-utils \
+        fontconfig \
+        freetype2 \
         git \
+        gtk4 \
+        gtk4-layer-shell \
+        harfbuzz \
+        jemalloc \
         just \
+        lcms2 \
+        libdisplay-info \
+        libdrm \
+        libei \
+        libglvnd \
+        libinput \
+        libpipewire \
+        libxcb \
+        libxkbcommon \
         mtools \
+        meson \
         mkosi \
+        ninja \
+        nlohmann-json \
         openssl \
+        pango \
+        pixman \
+        pkgconf \
+        polkit \
+        qt6-base \
+        qt6-declarative \
+        qt6-shadertools \
+        qt6-svg \
         sbsigntools \
+        sdbus-cpp \
+        shaderc \
+        spirv-headers \
+        spirv-tools \
+        stb \
+        systemd-libs \
         systemd-ukify \
+        tomlplusplus \
+        vulkan-headers \
+        vulkan-icd-loader \
+        wayland \
+        wayland-protocols \
+        wlroots0.20 \
+        xcb-util-wm \
+        xdg-desktop-portal \
         zstd
 
 WORKDIR /work
