@@ -1,0 +1,16 @@
+[Unit]
+Description=OCI to DDI proxy for testing updates
+
+[Container]
+Image=ghcr.io/tulilirockz/oras-proxy:latest
+AutoUpdate=registry
+PublishPort=9676:9676
+Environment=ORAS_PROXY_REGISTRY=ghcr.io/huntedraven7/testing
+Environment=ORAS_PROXY_LOG_LEVEL=info
+
+[Service]
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=default.target

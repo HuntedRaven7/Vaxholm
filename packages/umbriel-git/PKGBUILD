@@ -1,0 +1,66 @@
+pkgname=umbriel-git
+pkgver=0.1.0.r0.g0000000
+pkgrel=1
+pkgdesc='Wayland compositor with tiling layouts, workspaces and live config reload'
+arch=('x86_64' 'aarch64')
+url='https://github.com/noctalia-dev/umbriel'
+license=('MIT')
+depends=(
+  'cairo'
+  'gcc-libs'
+  'glibc'
+  'jemalloc'
+  'lcms2'
+  'libdrm'
+  'libdisplay-info'
+  'libei>=1.3'
+  'libglvnd'
+  'libinput'
+  'libudev.so'
+  'libxcb'
+  'libxkbcommon'
+  'mesa'
+  'pango'
+  'pixman'
+  'tomlplusplus'
+  'wayland'
+  'xcb-util-wm'
+  'xorg-xwayland'
+  'xdg-desktop-portal-umbriel-git'
+  'wlroots0.20>=0.20.1'
+)
+optdepends=('systemd-libs: keyboard keymaps without XKB layout')
+makedepends=(
+  'git'
+  'meson'
+  'ninja'
+  'nlohmann-json'
+  'pkgconf'
+  'wayland-protocols'
+)
+provides=('umbriel')
+conflicts=('umbriel')
+source=('git+https://github.com/noctalia-dev/umbriel.git#branch=main')
+b2sums=('SKIP')
+
+pkgver() {
+  cd umbriel
+  printf '%s.r%s.%s' \
+    "$(tr -d '[:space:]' < VERSION)" \
+    "$(git rev-list --count HEAD)" \
+    "$(git rev-parse --short=7 HEAD)"
+}
+
+build() {
+  meson setup umbriel/build umbriel \
+    --buildtype=release \
+    -Db_ndebug=true \
+    -Dtests=disabled \
+    -Dharness=disabled
+  meson compile -C umbriel/build
+}
+
+package() {
+  DESTDIR="$pkgdir" meson install -C umbriel/build --no-rebuild
+  install -Dm644 umbriel/LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

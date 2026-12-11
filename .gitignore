@@ -1,0 +1,12 @@
+/mkosi.output/
+/mkosi.cache/
+/mkosi.builddir/
+/mkosi.key
+/mkosi.crt
+/private.key
+/sbom.spdx.json
+/SHA256SUMS
+/SHA256SUMS.gpg
+*.pkg.tar.zst
+/packages/*/pkg/
+/packages/*/src/

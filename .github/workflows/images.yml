@@ -1,0 +1,116 @@
+name: images
+
+on:
+  push:
+    branches: [main, testing, stable]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 3 * * 1'
+
+permissions:
+  contents: read
+  packages: write
+  id-token: write
+
+concurrency:
+  group: images-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: systemd/mkosi@c1253d117691ed089b986adabb209c4830b631b7 # main
+      - uses: extractions/setup-just@e33e0265a09d6d736e2ee1e0eb685ef1d4669d50 # v3
+      - name: Install linters
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends shellcheck golang-go
+          go install github.com/rhysd/actionlint/cmd/actionlint@latest
+          echo "$HOME/go/bin" >> "$GITHUB_PATH"
+      - run: just check
+
+  build:
+    needs: checks
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [server, common]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Select channel
+        run: |
+          channel=dev
+          [[ "$GITHUB_REF_NAME" == testing ]] && channel=testing
+          [[ "$GITHUB_REF_NAME" == stable ]] && channel=stable
+          registry=ghcr.io/huntedraven7
+          [[ "$channel" == testing ]] && registry=ghcr.io/huntedraven7/testing
+          echo "CHANNEL=$channel" >> "$GITHUB_ENV"
+          echo "IMAGE_REGISTRY=$registry" >> "$GITHUB_ENV"
+      - uses: systemd/mkosi@c1253d117691ed089b986adabb209c4830b631b7 # main
+      - uses: extractions/setup-just@e33e0265a09d6d736e2ee1e0eb685ef1d4669d50 # v3
+      - uses: oras-project/setup-oras@ac735097e22fe643015b0d19645f7c9a69942128 # v2
+      - name: Install scanners and cosign
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh | sudo sh -s -- -b /usr/local/bin
+          curl -sSfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sudo sh -s -- -b /usr/local/bin
+          curl -sSfL https://github.com/sigstore/cosign/releases/latest/download/cosign-linux-amd64 | sudo tee /usr/local/bin/cosign >/dev/null
+          sudo chmod +x /usr/local/bin/cosign
+      - name: Restore signing keys
+        env:
+          MKOSI_KEY: ${{ secrets.MKOSI_KEY }}
+          MKOSI_CRT: ${{ secrets.MKOSI_CRT }}
+        run: |
+          if [[ -n "$MKOSI_KEY" && -n "$MKOSI_CRT" ]]; then
+            printf '%s\n' "$MKOSI_KEY" > mkosi.key
+            printf '%s\n' "$MKOSI_CRT" > mkosi.crt
+            chmod 600 mkosi.key
+          else
+            mkosi genkey
+          fi
+      - name: Build image
+        run: |
+          if [[ "$CHANNEL" == testing ]]; then
+            just build-testing ${{ matrix.profile }}
+          else
+            just build ${{ matrix.profile }}
+          fi
+      - name: SBOM and vulnerability scan
+        run: just scan
+      - name: Upload SBOM
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom-${{ matrix.profile }}
+          path: sbom.spdx.json
+          if-no-files-found: ignore
+      - name: Checksums
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          GPG_KEY_ID: ${{ secrets.GPG_KEY_ID }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: |
+          if [[ -n "$GPG_PRIVATE_KEY" ]]; then
+            printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --import
+          fi
+          just checksums
+      - name: Publish
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/testing' || github.ref == 'refs/heads/stable')
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GITHUB_TOKEN" | oras login ghcr.io -u "${{ github.actor }}" --password-stdin
+          just publish
+          oras push "$IMAGE_REGISTRY/sha256sums:latest" SHA256SUMS
+          if [[ -f SHA256SUMS.gpg ]]; then
+            oras push "$IMAGE_REGISTRY/sha256sums-gpg:latest" SHA256SUMS.gpg
+          fi
+      - name: Upload image artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: image-${{ matrix.profile }}
+          path: mkosi.output/*
+          if-no-files-found: error

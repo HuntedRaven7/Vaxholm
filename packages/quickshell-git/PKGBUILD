@@ -1,0 +1,57 @@
+pkgname=quickshell-git
+_pkgname=quickshell
+pkgver=0.3.0.r0.g0000000
+pkgrel=1
+pkgdesc='Flexible toolkit for building Wayland desktop shells with QtQuick'
+arch=('x86_64' 'aarch64')
+url='https://github.com/quickshell-mirror/quickshell'
+license=('LGPL-3.0-only')
+options=('!strip')
+depends=(
+  'cpptrace'
+  'jemalloc'
+  'libdrm'
+  'libpipewire'
+  'libxcb'
+  'mesa'
+  'polkit'
+  'qt6-base'
+  'qt6-declarative'
+  'qt6-svg'
+  'wayland'
+)
+makedepends=(
+  'cli11'
+  'cmake'
+  'git'
+  'ninja'
+  'qt6-shadertools'
+  'spirv-tools'
+  'vulkan-headers'
+  'wayland'
+  'wayland-protocols'
+)
+provides=("$_pkgname")
+conflicts=("$_pkgname")
+source=("$_pkgname::git+$url.git")
+b2sums=('SKIP')
+
+pkgver() {
+  cd "$_pkgname"
+  git describe --long --tags --abbrev=7 --exclude='*[a-zA-Z][a-zA-Z]*' \
+    | sed -E 's/^[^0-9]*//;s/([^-]*-g)/r\1/;s/-/./g'
+}
+
+build() {
+  cmake -GNinja -B "$_pkgname/build" \
+    -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DINSTALL_QML_PREFIX=lib/qt6/qml
+  cmake --build "$_pkgname/build"
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install "$_pkgname/build"
+  install -Dm644 "$_pkgname/LICENSE" \
+    "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

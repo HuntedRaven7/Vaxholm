@@ -1,0 +1,23 @@
+#!/bin/bash
+set -euxo pipefail
+
+# makepkg refuses root, so build as an unprivileged user inside the build image.
+if ! id builder >/dev/null 2>&1; then
+    useradd --create-home builder
+fi
+install -d -m 0755 /etc/sudoers.d
+printf 'builder ALL=(ALL) NOPASSWD: ALL\n' > /etc/sudoers.d/99-vaxholm-builder
+chmod 0440 /etc/sudoers.d/99-vaxholm-builder
+
+work=$(mktemp -d /tmp/vaxholm-packages.XXXXXX)
+cp -a "$SRCDIR/packages/." "$work/"
+chown -R builder:builder "$work"
+
+for pkgdir in "$work"/*; do
+    [[ -f "$pkgdir/PKGBUILD" ]] || continue
+    (
+        cd "$pkgdir"
+        runuser -u builder -- env HOME=/home/builder makepkg --syncdeps --noconfirm --skippgpcheck
+        cp ./*.pkg.tar.zst "$PACKAGEDIR/"
+    )
+done
