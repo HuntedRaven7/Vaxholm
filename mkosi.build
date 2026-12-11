@@ -2,9 +2,12 @@
 set -euxo pipefail
 
 # mkosi's build image runs as root and cannot switch to another UID inside its
-# user namespace. Disable makepkg's root guard only in this ephemeral image.
-sed -i 's/EUID == 0 && ! ASROOT/0 \&\& ! ASROOT/' /usr/bin/makepkg
-grep -q 'if (( 0 && ! ASROOT )); then' /usr/bin/makepkg
+# user namespace. /usr/bin is read-only, so patch a writable copy of makepkg.
+bindir=$(mktemp -d /tmp/vaxholm-bin.XXXXXX)
+sed 's/EUID == 0 && ! ASROOT/0 \&\& ! ASROOT/' /usr/bin/makepkg > "$bindir/makepkg"
+chmod +x "$bindir/makepkg"
+grep -q 'if (( 0 && ! ASROOT )); then' "$bindir/makepkg"
+export PATH="$bindir:$PATH"
 
 work=$(mktemp -d /tmp/vaxholm-packages.XXXXXX)
 cp -a "$SRCDIR/packages/." "$work/"
