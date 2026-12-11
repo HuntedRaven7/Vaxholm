@@ -26,7 +26,7 @@ optdepends=(
   'wl-clipboard: clipboard support'
   'libnotify: desktop notifications'
   'pipewire-alsa: ALSA compatibility'
-  'quickshell-git: Quickshell OSD frontend'
+  'quickshell: Quickshell OSD frontend'
   'qt6-declarative: Quickshell OSD frontend'
   'vulkan-icd-loader: GPU inference'
 )
