@@ -51,8 +51,7 @@ jobs:
           channel=dev
           [[ "$GITHUB_REF_NAME" == testing ]] && channel=testing
           [[ "$GITHUB_REF_NAME" == stable ]] && channel=stable
-          registry=ghcr.io/huntedraven7
-          [[ "$channel" == testing ]] && registry=ghcr.io/huntedraven7/testing
+          registry=ghcr.io/huntedraven7/vaxholm
           echo "CHANNEL=$channel" >> "$GITHUB_ENV"
           echo "IMAGE_REGISTRY=$registry" >> "$GITHUB_ENV"
       - uses: actions/setup-python@v5

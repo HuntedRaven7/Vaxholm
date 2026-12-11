@@ -5,7 +5,7 @@ Description=OCI to DDI proxy for system updates
 Image=ghcr.io/tulilirockz/oras-proxy:latest
 AutoUpdate=registry
 PublishPort=9676:9676
-Environment=ORAS_PROXY_REGISTRY=ghcr.io/huntedraven7
+Environment=ORAS_PROXY_REGISTRY=ghcr.io/huntedraven7/vaxholm
 Environment=ORAS_PROXY_LOG_LEVEL=info
 
 [Service]

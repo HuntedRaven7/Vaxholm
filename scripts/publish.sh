@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-registry=${IMAGE_REGISTRY:-ghcr.io/huntedraven7}
+registry=${IMAGE_REGISTRY:-ghcr.io/huntedraven7/vaxholm}
 output=${1:-mkosi.output}
 
 cd "$output"
@@ -26,6 +26,7 @@ for artifact in *; do
             ;;
         *_*_*.raw)
             repo=$(cut -f1 -d_ <<< "$name")
+            repo=${repo#vaxholm-}
             version=$(cut -f2 -d_ <<< "$name")
             arch=$(cut -f3 -d_ <<< "$name" | cut -f1 -d.)
             tag="${version}_${arch}"

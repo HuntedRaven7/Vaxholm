@@ -40,7 +40,7 @@ Images use Secure Boot signing, dm-verity on `/usr`, PCR signing, and a signed i
 
 ## Channels
 
-`testing` is the default branch and the only day-to-day build target. Pushes to it publish to `ghcr.io/huntedraven7/testing/...` using images built with `--profile testing`. `stable` is protected: direct pushes are blocked, including for admins. Promote by opening a pull request from `testing` into `stable`, getting one approval and green `checks`, `build (server)` and `build (workstation)` checks. Merging publishes to `ghcr.io/huntedraven7/...`. Do not fast-forward `stable` outside that PR, or every commit creates two publish runs. Image IDs and artifact names are identical across channels; the proxy inside each image points at its own registry namespace. Switching an installed machine between channels needs a reinstall because the update source is baked into the image.
+`testing` is the default branch and the only day-to-day build target. Pushes to it publish to `ghcr.io/huntedraven7/vaxholm/<component>:testing-<version>_<arch>` using images built with `--profile testing`. `stable` is protected: direct pushes are blocked, including for admins. Promote by opening a pull request from `testing` into `stable`, getting one approval and green `checks`, `build (server)` and `build (workstation)` checks. Merging publishes to `ghcr.io/huntedraven7/vaxholm/<component>:<version>_<arch>` with no `testing-` prefix. Both channels use the same proxy registry; switching an installed machine between channels needs a reinstall because the version namespace differs.
 
 ## Portability note
 
