@@ -43,6 +43,10 @@ PACMAN_AUTH=()
 EOF
 export PATH="$bindir:$PATH"
 
+command -v make || true
+ls -l /usr/bin/make /bin/make 2>/dev/null || true
+find / -xdev -type f -name make -perm -u+x 2>/dev/null | head -10 || true
+
 work=$(mktemp -d /tmp/vaxholm-packages.XXXXXX)
 cp -a "$SRCDIR/packages/." "$work/"
 
