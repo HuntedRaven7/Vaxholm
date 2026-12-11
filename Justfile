@@ -46,7 +46,7 @@ build-testing profile:
     set -euo pipefail
     profiles=(base)
     if [[ "{{profile}}" == workstation ]]; then profiles+=(common); fi
-    profiles+=("{{profile}}" testing)
+    profiles+=("{{profile}}")
     args=()
     for p in "${profiles[@]}"; do args+=(--profile "$p"); done
     args+=(--image-version "testing-$(date -u +%Y%m%d%H%M%S)" -f)
