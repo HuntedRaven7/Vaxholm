@@ -66,6 +66,7 @@ jobs:
         with:
           path: |
             mkosi.cache
+            mkosi.builddir
             /var/cache/pacman
           key: vaxholm-${{ matrix.profile }}-${{ hashFiles('mkosi.conf', 'mkosi.build', 'mkosi.profiles/**', 'packages/**') }}-${{ github.sha }}
           restore-keys: vaxholm-${{ matrix.profile }}-${{ hashFiles('mkosi.conf', 'mkosi.build', 'mkosi.profiles/**', 'packages/**') }}-
@@ -96,6 +97,7 @@ jobs:
         with:
           path: |
             mkosi.cache
+            mkosi.builddir
             /var/cache/pacman
           key: vaxholm-${{ matrix.profile }}-${{ hashFiles('mkosi.conf', 'mkosi.build', 'mkosi.profiles/**', 'packages/**') }}-${{ github.sha }}
       - name: SBOM and vulnerability scan
