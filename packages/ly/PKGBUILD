@@ -29,11 +29,11 @@ prepare() {
 }
 
 build() {
-  make -C "$pkgname"
+  /usr/bin/make -C "$pkgname"
 }
 
 package() {
-  make -C "$pkgname" DESTDIR="$pkgdir" install
+  /usr/bin/make -C "$pkgname" DESTDIR="$pkgdir" install
   install -Dm644 "$pkgname/license.md" \
     "$pkgdir/usr/share/licenses/$pkgname/WTFPL"
 }
