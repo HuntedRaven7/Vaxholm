@@ -74,9 +74,9 @@ jobs:
       - name: Build image
         run: |
           if [[ "$CHANNEL" == testing ]]; then
-            just build-testing ${{ matrix.profile }}
+            sudo env PATH="$PATH" just build-testing ${{ matrix.profile }}
           else
-            just build ${{ matrix.profile }}
+            sudo env PATH="$PATH" just build ${{ matrix.profile }}
           fi
       - name: SBOM and vulnerability scan
         run: just scan
