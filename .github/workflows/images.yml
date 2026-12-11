@@ -27,8 +27,7 @@ jobs:
           python-version: '3.13'
       - name: Install mkosi
         run: |
-          python3 -m pip install --user 'git+https://github.com/systemd/mkosi.git'
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          sudo "$(which python3)" -m pip install 'git+https://github.com/systemd/mkosi.git'
       - uses: extractions/setup-just@v3 # v3
       - name: Install linters
         run: |
@@ -61,8 +60,7 @@ jobs:
           python-version: '3.13'
       - name: Install mkosi
         run: |
-          python3 -m pip install --user 'git+https://github.com/systemd/mkosi.git'
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          sudo "$(which python3)" -m pip install 'git+https://github.com/systemd/mkosi.git'
       - uses: extractions/setup-just@v3 # v3
       - uses: oras-project/setup-oras@ac735097e22fe643015b0d19645f7c9a69942128 # v2
       - name: Install filesystem tools
