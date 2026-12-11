@@ -11,10 +11,24 @@ check:
     ./scripts/check.sh
 
 build profile:
-    {{mkosi}} --profile base --profile {{profile}} --image-version "$(date -u +%Y%m%d%H%M%S)" -f
+    #!/usr/bin/env bash
+    set -euo pipefail
+    profiles=(base)
+    if [[ "{{profile}}" == workstation ]]; then profiles+=(common); fi
+    profiles+=("{{profile}}")
+    args=()
+    for p in "${profiles[@]}"; do args+=(--profile "$p"); done
+    exec {{mkosi}} "${args[@]}" --image-version "$(date -u +%Y%m%d%H%M%S)" -f
 
 build-testing profile:
-    {{mkosi}} --profile base --profile {{profile}} --profile testing --image-version "$(date -u +%Y%m%d%H%M%S)" -f
+    #!/usr/bin/env bash
+    set -euo pipefail
+    profiles=(base)
+    if [[ "{{profile}}" == workstation ]]; then profiles+=(common); fi
+    profiles+=("{{profile}}" testing)
+    args=()
+    for p in "${profiles[@]}"; do args+=(--profile "$p"); done
+    exec {{mkosi}} "${args[@]}" --image-version "$(date -u +%Y%m%d%H%M%S)" -f
 
 scan:
     ./scripts/scan.sh {{output}}

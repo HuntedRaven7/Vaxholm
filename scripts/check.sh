@@ -16,9 +16,8 @@ if command -v actionlint >/dev/null 2>&1; then
     actionlint || status=1
 fi
 if command -v mkosi >/dev/null 2>&1; then
-    for profile in server common; do
-        mkosi --profile base --profile "$profile" cat-config >/dev/null || status=1
-    done
+    mkosi --profile base --profile server cat-config >/dev/null || status=1
+    mkosi --profile base --profile common --profile workstation cat-config >/dev/null || status=1
 fi
 
 exit "$status"
