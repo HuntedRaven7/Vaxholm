@@ -1,22 +1,19 @@
 #!/bin/bash
 set -euxo pipefail
 
-# makepkg refuses root. All makedepends are installed via BuildPackages=, so
-# --nodeps is enough and no sudoers file is needed in the read-only build tree.
-if ! id builder >/dev/null 2>&1; then
-    useradd -M -d /tmp/builder -s /bin/bash builder
-fi
-install -d -o builder -g builder -m 0700 /tmp/builder
+# mkosi's build image runs as root and cannot switch to another UID inside its
+# user namespace. Disable makepkg's root guard only in this ephemeral image.
+sed -i 's/EUID == 0 && ! ASROOT/0 \&\& ! ASROOT/' /usr/bin/makepkg
+grep -q 'if (( 0 && ! ASROOT )); then' /usr/bin/makepkg
 
 work=$(mktemp -d /tmp/vaxholm-packages.XXXXXX)
 cp -a "$SRCDIR/packages/." "$work/"
-chown -R builder:builder "$work"
 
 for pkgdir in "$work"/*; do
     [[ -f "$pkgdir/PKGBUILD" ]] || continue
     (
         cd "$pkgdir"
-        runuser -u builder -- env HOME=/tmp/builder makepkg --nodeps --noconfirm --skippgpcheck
+        makepkg --nodeps --noconfirm --skippgpcheck
         cp ./*.pkg.tar.zst "$PACKAGEDIR/"
     )
 done
