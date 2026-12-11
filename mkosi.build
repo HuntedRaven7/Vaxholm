@@ -8,6 +8,12 @@ sed -e 's/EUID == 0/0/g' -e 's/EUID > 0/0/g' /usr/bin/makepkg > "$bindir/makepkg
 chmod +x "$bindir/makepkg"
 cat > "$bindir/fakeroot" <<'EOF'
 #!/bin/sh
+case "${1:-}" in
+  -v|--version)
+    echo 'fakeroot version 1.0 (shim)'
+    exit 0
+    ;;
+esac
 export FAKEROOTKEY="${FAKEROOTKEY:-1}"
 exec "$@"
 EOF

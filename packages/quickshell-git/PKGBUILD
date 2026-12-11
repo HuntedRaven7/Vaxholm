@@ -43,7 +43,7 @@ pkgver() {
 }
 
 build() {
-  cmake -GNinja -B "$_pkgname/build" \
+  cmake -GNinja -S "$_pkgname" -B "$_pkgname/build" \
     -DCMAKE_BUILD_TYPE=RelWithDebInfo \
     -DCMAKE_INSTALL_PREFIX=/usr \
     -DINSTALL_QML_PREFIX=lib/qt6/qml
