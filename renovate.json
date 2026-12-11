@@ -27,15 +27,6 @@
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["/^packages/ly/PKGBUILD$/"],
-      "matchStrings": ["^pkgver=(?<currentValue>\\d+\\.\\d+\\.\\d+)$"],
-      "datasourceTemplate": "github-releases",
-      "depNameTemplate": "fairyglade/ly",
-      "extractVersionTemplate": "^v(?<version>.*)$",
-      "versioningTemplate": "semver"
-    },
-    {
-      "customType": "regex",
       "managerFilePatterns": ["/(^|/)oras-proxy\\.container$/"],
       "matchStrings": ["^Image=(?<depName>[^:]+):(?<currentValue>[^\\s]+)$"],
       "datasourceTemplate": "docker"
