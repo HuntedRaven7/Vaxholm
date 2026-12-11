@@ -40,7 +40,7 @@ Images use Secure Boot signing, dm-verity on `/usr`, PCR signing, and a signed i
 
 ## Channels
 
-`main` builds and checks only. Pushes to `testing` publish to `ghcr.io/huntedraven7/testing/...` using images built with `--profile testing`. Pushes to `stable` publish to `ghcr.io/huntedraven7/...`. Image IDs and artifact names are identical across channels; the proxy inside each image points at its own registry namespace. Promote by merging `testing` into `stable`, then letting the `stable` build publish. Switching an installed machine between channels needs a reinstall because the update source is baked into the image.
+`main` is the source branch; CI runs on pull requests into it, not on every push. Pushes to `testing` publish to `ghcr.io/huntedraven7/testing/...` using images built with `--profile testing`. Only promote to `stable` when you intend a release: that push publishes to `ghcr.io/huntedraven7/...`. Do not fast-forward `stable` on every commit, or every commit creates two publish runs. Image IDs and artifact names are identical across channels; the proxy inside each image points at its own registry namespace. Promote by merging `testing` into `stable`. Switching an installed machine between channels needs a reinstall because the update source is baked into the image.
 
 ## Portability note
 

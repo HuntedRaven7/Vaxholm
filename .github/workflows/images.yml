@@ -2,7 +2,7 @@ name: images
 
 on:
   push:
-    branches: [main, testing, stable]
+    branches: [testing, stable]
   pull_request:
   workflow_dispatch:
   schedule:
