@@ -1,6 +1,7 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended", ":pinDigests", ":semanticCommits"],
+  "extends": ["config:recommended", ":semanticCommits"],
+  "pinDigests": true,
   "labels": ["dependencies"],
   "enabledManagers": ["github-actions", "custom.regex"],
   "packageRules": [
