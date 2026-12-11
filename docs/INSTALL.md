@@ -19,7 +19,7 @@ This writes `mkosi.key` and `mkosi.crt`. Keep the key private; enroll the certif
 ```sh
 just check
 just build server
-just build common
+just build workstation
 ```
 
 `mkosi.build` builds every PKGBUILD under `packages/` inside the build image and places the resulting packages in mkosi's local repository. `VolatilePackages=` in the workstation profile installs them after the build scripts run.
@@ -31,7 +31,7 @@ Artifacts land in `mkosi.output/`: one UKI per image plus split `usr`, `usr-veri
 Boot any Linux rescue environment with `systemd-repart` available and write the whole disk image:
 
 ```sh
-sudo dd if=mkosi.output/vaxholm-common_<version>_x86-64.raw of=/dev/<disk> bs=4M status=progress conv=fsync
+sudo dd if=mkosi.output/vaxholm-workstation_<version>_x86-64.raw of=/dev/<disk> bs=4M status=progress conv=fsync
 sudo systemd-repart --dry-run=no /dev/<disk>
 ```
 
@@ -39,7 +39,7 @@ sudo systemd-repart --dry-run=no /dev/<disk>
 
 ## Updates
 
-Both profiles ship an oras-proxy quadlet that exposes `ghcr.io/huntedraven7` at `http://oras-proxy:9676/`. Drop-in files under `/usr/lib/sysupdate.d/` already point at that address. On a machine with a different proxy host, replace the `Path=` line in those four transfer files with the real address.
+Both images ship an oras-proxy quadlet that exposes `ghcr.io/huntedraven7` at `http://oras-proxy:9676/`. Drop-in files under `/usr/lib/sysupdate.d/` already point at that address. On a machine with a different proxy host, replace the `Path=` line in those four transfer files with the real address.
 
 Check and apply updates:
 

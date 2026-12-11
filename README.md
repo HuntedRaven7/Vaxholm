@@ -1,9 +1,11 @@
 # Vaxholm
 
-Arch-based, image-based operating system built with [mkosi](https://github.com/systemd/mkosi). It builds a server image and a workstation image on top of one shared base layer. The mkosi profile names are `server` and `common`:
+Arch-based, image-based operating system built with [mkosi](https://github.com/systemd/mkosi). It builds a server image and a workstation image on top of one shared base layer. The image profiles are `server` and `workstation`; `common` is a config-only layer applied to the workstation image:
 
+- `base`: packages and settings shared by both images.
 - `server`: headless server image with SSH, podman and an oras-proxy quadlet for updates.
-- `common`: workstation image with Umbriel from git main, Quickshell, rofi, voxtype and the wider desktop package set.
+- `common`: workstation-only configs for ly, Quickshell and rofi. No image identity or packages.
+- `workstation`: workstation image with Umbriel from git main, Quickshell, rofi, voxtype and the wider desktop package set.
 
 There is no ISO build. mkosi has no ISO output format (upstream issue #1220), and the images are distributed as discoverable disk images through [oras-proxy](https://github.com/tulilirockz/oras-proxy). The first install writes a disk image to a device; later updates come from `systemd-sysupdate` over HTTP.
 
@@ -11,9 +13,10 @@ There is no ISO build. mkosi has no ISO output format (upstream issue #1220), an
 
 | Path | Purpose |
 | --- | --- |
-| `mkosi.conf`, `mkosi.conf.d/` | shared build, output, signing and partition settings; profiles are selected with `--profile base --profile server` or `--profile base --profile common` |
+| `mkosi.conf`, `mkosi.conf.d/` | shared build, output, signing and partition settings |
 | `mkosi.profiles/base/` | packages present in both images |
-| `mkosi.profiles/server/`, `mkosi.profiles/common/` | variant packages, configs and image IDs |
+| `mkosi.profiles/server/`, `mkosi.profiles/workstation/` | variant packages and image IDs |
+| `mkosi.profiles/common/` | workstation-only config files |
 | `mkosi.repart/`, `mkosi.sysupdate/` | DDI partition layout and update transfers |
 | `mkosi.extra/` | files installed into both images |
 | `packages/` | vendored PKGBUILDs, built into a local pacman repository by `mkosi.build` |
@@ -25,7 +28,7 @@ There is no ISO build. mkosi has no ISO output format (upstream issue #1220), an
 ```sh
 mkosi genkey              # once; keep mkosi.key private
 just check                # syntax and config checks
-just build server         # or: just build common (workstation)
+just build server         # or: just build workstation
 ```
 
 See [docs/INSTALL.md](docs/INSTALL.md) for first-install, updates, key handling and signing.
