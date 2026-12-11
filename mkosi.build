@@ -4,7 +4,7 @@ set -euxo pipefail
 # mkosi's build image runs as root and cannot switch to another UID inside its
 # user namespace. /usr/bin is read-only, so patch a writable copy of makepkg.
 bindir=$(mktemp -d /tmp/vaxholm-bin.XXXXXX)
-sed 's/EUID == 0/0/g' /usr/bin/makepkg > "$bindir/makepkg"
+sed -e 's/EUID == 0/0/g' -e 's/EUID > 0/0/g' /usr/bin/makepkg > "$bindir/makepkg"
 chmod +x "$bindir/makepkg"
 cat > "$bindir/makepkg.conf" <<'EOF'
 CARCH="x86_64"

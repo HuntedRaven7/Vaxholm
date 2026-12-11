@@ -1,0 +1,5 @@
+#!/bin/bash
+set -euxo pipefail
+
+# Vendored packages are built without fakeroot, so normalize ownership.
+chown -R 0:0 /usr
