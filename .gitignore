@@ -1,6 +1,7 @@
 /mkosi.output/
 /mkosi.cache/
 /mkosi.builddir/
+/.mkosi-private/
 /mkosi.key
 /mkosi.crt
 /private.key
