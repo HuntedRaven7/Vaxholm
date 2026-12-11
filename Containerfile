@@ -6,6 +6,7 @@ RUN pacman -Syu --noconfirm --needed \
         erofs-utils \
         git \
         just \
+        mtools \
         mkosi \
         openssl \
         sbsigntools \
