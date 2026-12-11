@@ -65,6 +65,8 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - uses: extractions/setup-just@v3 # v3
       - uses: oras-project/setup-oras@ac735097e22fe643015b0d19645f7c9a69942128 # v2
+      - name: Install filesystem tools
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends dosfstools erofs-utils btrfs-progs
       - name: Install scanners and cosign
         run: |
           curl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh | sudo sh -s -- -b /usr/local/bin
