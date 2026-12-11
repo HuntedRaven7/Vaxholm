@@ -67,8 +67,8 @@ jobs:
           path: |
             mkosi.cache
             /var/cache/pacman
-          key: vaxholm-${{ matrix.profile }}-${{ github.sha }}
-          restore-keys: vaxholm-${{ matrix.profile }}-
+          key: vaxholm-${{ matrix.profile }}-${{ hashFiles('mkosi.conf', 'mkosi.build', 'mkosi.profiles/**', 'packages/**') }}-${{ github.sha }}
+          restore-keys: vaxholm-${{ matrix.profile }}-${{ hashFiles('mkosi.conf', 'mkosi.build', 'mkosi.profiles/**', 'packages/**') }}-
       - name: Restore signing keys
         env:
           MKOSI_KEY: ${{ secrets.MKOSI_KEY }}
@@ -97,7 +97,7 @@ jobs:
           path: |
             mkosi.cache
             /var/cache/pacman
-          key: vaxholm-${{ matrix.profile }}-${{ github.sha }}
+          key: vaxholm-${{ matrix.profile }}-${{ hashFiles('mkosi.conf', 'mkosi.build', 'mkosi.profiles/**', 'packages/**') }}-${{ github.sha }}
       - name: SBOM and vulnerability scan
         run: just scan
       - name: Upload SBOM
