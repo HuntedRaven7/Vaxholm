@@ -35,7 +35,7 @@ build profile:
         just build-container-image
         exec podman run --rm --security-opt label=disable --privileged \
             -v "$PWD:/work" -w /work {{container_image}} \
-            bash -c 'mkosi -f clean && exec mkosi "$@"' -- mkosi "${args[@]}"
+            bash -c 'mkosi -f clean && exec mkosi "$@"' mkosi "${args[@]}"
     fi
     exec {{mkosi}} "${args[@]}"
 
@@ -52,7 +52,7 @@ build-testing profile:
         just build-container-image
         exec podman run --rm --security-opt label=disable --privileged \
             -v "$PWD:/work" -w /work {{container_image}} \
-            bash -c 'mkosi -f clean && exec mkosi "$@"' -- mkosi "${args[@]}"
+            bash -c 'mkosi -f clean && exec mkosi "$@"' mkosi "${args[@]}"
     fi
     exec {{mkosi}} "${args[@]}"
 
