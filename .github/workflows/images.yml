@@ -22,7 +22,13 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: systemd/mkosi@c1253d117691ed089b986adabb209c4830b631b7 # main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install mkosi
+        run: |
+          python3 -m pip install --user 'git+https://github.com/systemd/mkosi.git'
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - uses: extractions/setup-just@v3 # v3
       - name: Install linters
         run: |
@@ -50,7 +56,13 @@ jobs:
           [[ "$channel" == testing ]] && registry=ghcr.io/huntedraven7/testing
           echo "CHANNEL=$channel" >> "$GITHUB_ENV"
           echo "IMAGE_REGISTRY=$registry" >> "$GITHUB_ENV"
-      - uses: systemd/mkosi@c1253d117691ed089b986adabb209c4830b631b7 # main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install mkosi
+        run: |
+          python3 -m pip install --user 'git+https://github.com/systemd/mkosi.git'
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - uses: extractions/setup-just@v3 # v3
       - uses: oras-project/setup-oras@ac735097e22fe643015b0d19645f7c9a69942128 # v2
       - name: Install scanners and cosign
