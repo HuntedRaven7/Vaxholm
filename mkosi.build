@@ -6,6 +6,11 @@ set -euxo pipefail
 bindir=$(mktemp -d /tmp/vaxholm-bin.XXXXXX)
 sed -e 's/EUID == 0/0/g' -e 's/EUID > 0/0/g' /usr/bin/makepkg > "$bindir/makepkg"
 chmod +x "$bindir/makepkg"
+cat > "$bindir/fakeroot" <<'EOF'
+#!/bin/sh
+exec "$@"
+EOF
+chmod +x "$bindir/fakeroot"
 cat > "$bindir/makepkg.conf" <<'EOF'
 CARCH="x86_64"
 CHOST="x86_64-pc-linux-gnu"
