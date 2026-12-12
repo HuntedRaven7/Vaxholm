@@ -116,12 +116,11 @@ jobs:
         run: |
           image=$(find mkosi.output -maxdepth 1 -name 'vaxholm-workstation_*_x86-64.raw' -printf '%T@ %p\n' | sort -nr | head -n1 | cut -d' ' -f2-)
           code=$(find /usr/share/OVMF -maxdepth 1 -name 'OVMF_CODE_4M.fd' -print -quit)
-          sudo chmod a+r "$image"
           vars=$(mktemp)
           cp /usr/share/OVMF/OVMF_VARS_4M.fd "$vars"
           trap 'rm -f "$vars"' EXIT
           set +e
-          timeout 60 qemu-system-x86_64 -nographic -no-reboot -m 2048 \
+          timeout 60 sudo qemu-system-x86_64 -nographic -no-reboot -m 2048 \
             -drive if=pflash,format=raw,unit=0,readonly=on,file="$code" \
             -drive if=pflash,format=raw,unit=1,file="$vars" \
             -drive "file=$image,format=raw" > boot.log 2>&1
