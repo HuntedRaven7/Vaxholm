@@ -21,7 +21,7 @@ just check
 just build workstation
 ```
 
-`mkosi.build` builds every PKGBUILD under `packages/` inside the build image and places the resulting packages in mkosi's local repository. `VolatilePackages=` in the workstation profile installs them after the build scripts run.
+`mkosi.prepare` builds every PKGBUILD under `packages/` and places the resulting packages in mkosi's local repository. `VolatilePackages=` installs them into the workstation image.
 
 Artifacts land in `mkosi.output/`: one UKI per image plus split `usr`, `usr-verity`, `usr-verity-sig`, `root`, `home` and `esp` disk images.
 
