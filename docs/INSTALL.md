@@ -18,7 +18,6 @@ This writes `mkosi.key` and `mkosi.crt`. Keep the key private; enroll the certif
 
 ```sh
 just check
-just build server
 just build workstation
 ```
 
@@ -58,7 +57,7 @@ just checksums
 just publish
 ```
 
-`publish` pushes each artifact to `$IMAGE_REGISTRY/<component>:<version>_<arch>[_<guid>]` with `oras`, then signs each reference with `cosign`. Both channels use `IMAGE_REGISTRY=ghcr.io/huntedraven7/vaxholm`; testing versions are prefixed with `testing-` so they live beside stable versions in the same package, for example `ghcr.io/huntedraven7/vaxholm/server:testing-20261211190000_x86-64`. Set `COSIGN=0` to skip signing locally. `checksums.sh` signs `SHA256SUMS` with `GPG_KEY_ID` when that variable is set.
+`publish` pushes each artifact to `$IMAGE_REGISTRY/<component>:<version>_<arch>[_<guid>]` with `oras`, then signs each reference with `cosign`. Both channels use `IMAGE_REGISTRY=ghcr.io/huntedraven7/vaxholm`; testing versions are prefixed with `testing-` so they live beside stable versions in the same package, for example `ghcr.io/huntedraven7/vaxholm/workstation:testing-20261211190000_x86-64`. Set `COSIGN=0` to skip signing locally. `checksums.sh` signs `SHA256SUMS` with `GPG_KEY_ID` when that variable is set.
 
 ## Workstation session
 

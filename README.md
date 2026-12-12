@@ -1,9 +1,8 @@
 # Vaxholm
 
-Arch-based, image-based operating system built with [mkosi](https://github.com/systemd/mkosi). It builds a server image and a workstation image on top of one shared base layer. The image profiles are `server` and `workstation`; `common` is a config-only layer applied to the workstation image:
+Arch-based, image-based operating system built with [mkosi](https://github.com/systemd/mkosi). It builds one workstation image on top of a shared base layer. The image profiles are `base` and `workstation`; `common` is a config-only layer applied to the workstation image. A server image belongs in a separate repository:
 
-- `base`: packages and settings shared by both images.
-- `server`: headless server image with SSH, podman and an oras-proxy quadlet for updates.
+- `base`: packages and settings shared by the workstation layers.
 - `common`: workstation-only configs for ly, Quickshell and rofi. No image identity or packages.
 - `workstation`: workstation image with Umbriel from git main, Quickshell, rofi, voxtype and the wider desktop package set.
 
@@ -14,8 +13,8 @@ There is no ISO build. mkosi has no ISO output format (upstream issue #1220), an
 | Path | Purpose |
 | --- | --- |
 | `mkosi.conf`, `mkosi.conf.d/` | shared build, output, signing and partition settings |
-| `mkosi.profiles/base/` | packages present in both images |
-| `mkosi.profiles/server/`, `mkosi.profiles/workstation/` | variant packages and image IDs |
+| `mkosi.profiles/base/` | shared workstation packages |
+| `mkosi.profiles/workstation/` | workstation packages and image ID |
 | `mkosi.profiles/common/` | workstation-only config files |
 | `mkosi.repart/`, `mkosi.sysupdate/` | DDI partition layout and update transfers |
 | `mkosi.extra/` | files installed into both images |
@@ -29,7 +28,7 @@ There is no ISO build. mkosi has no ISO output format (upstream issue #1220), an
 ```sh
 mkosi genkey              # once; keep mkosi.key private
 just check                # syntax and config checks
-just build server         # or: just build workstation
+just build workstation
 ```
 
 See [docs/INSTALL.md](docs/INSTALL.md) for first-install, updates, key handling and signing.
@@ -40,8 +39,8 @@ Images use Secure Boot signing, dm-verity on `/usr`, PCR signing, and a signed i
 
 ## Channels
 
-`testing` is the default branch and the only day-to-day build target. Pushes to it publish to `ghcr.io/huntedraven7/vaxholm/<component>:testing-<version>_<arch>` using images built with `--profile testing`. `stable` is protected: direct pushes are blocked, including for admins. Promote by opening a pull request from `testing` into `stable`, getting one approval and green `checks`, `build (server)` and `build (workstation)` checks. Merging publishes to `ghcr.io/huntedraven7/vaxholm/<component>:<version>_<arch>` with no `testing-` prefix. Both channels use the same proxy registry; switching an installed machine between channels needs a reinstall because the version namespace differs.
+`testing` is the default branch and the only day-to-day build target. Pushes to it publish to `ghcr.io/huntedraven7/vaxholm/<component>:testing-<version>_<arch>` using a `testing-` version prefix. `stable` is protected: direct pushes are blocked, including for admins. Promote by opening a pull request from `testing` into `stable`, getting one approval and green `checks` and `build (workstation)` checks. Merging publishes to `ghcr.io/huntedraven7/vaxholm/<component>:<version>_<arch>` with no `testing-` prefix. Both channels use the same proxy registry; switching an installed machine between channels needs a reinstall because the version namespace differs.
 
 ## Portability note
 
-An Ubuntu variant is possible with mkosi: it needs a Debian-family package fragment, its own sysupdate metadata and a separate image ID. It is intentionally not implemented here; only the Arch images are supported.
+An Ubuntu variant is possible with mkosi: it needs a Debian-family package fragment and its own sysupdate metadata. It is intentionally not implemented here; only the Arch workstation image is supported.
