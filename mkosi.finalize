@@ -1,8 +1,25 @@
 #!/bin/bash
 set -euo pipefail
 
+# Sanitize machine identity and host secrets before they can reach the snapshot.
+printf 'uninitialized\n' > "$BUILDROOT/etc/machine-id"
+rm -f "$BUILDROOT"/etc/ssh/ssh_host_*_key "$BUILDROOT"/etc/ssh/ssh_host_*_key.pub
+rm -f "$BUILDROOT/etc/ssl/private/ssl-cert-snakeoil.key" \
+      "$BUILDROOT/etc/ssl/certs/ssl-cert-snakeoil.pem"
+find "$BUILDROOT/etc" -maxdepth 3 -type l -lname '*snakeoil*' -delete
+
+# Fail closed if any secret survived sanitization.
+status=0
+keys=$(grep -rlE -- '-----BEGIN [A-Z ]*PRIVATE KEY-----' \
+    "$BUILDROOT/etc" "$BUILDROOT/usr") || status=$?
+(( status <= 1 )) || { echo "mkosi.finalize: private key scan failed" >&2; exit 1; }
+[[ -z "$keys" ]] || { echo "mkosi.finalize: private key remains: $keys" >&2; exit 1; }
+
+hostkeys=$(find "$BUILDROOT/etc" -maxdepth 2 -type f -name 'ssh_host_*_key*' -print)
+[[ -z "$hostkeys" ]] || { echo "mkosi.finalize: SSH host key remains: $hostkeys" >&2; exit 1; }
+
 # Snapshot /etc into /usr so FactoryReset= can restore a clean configuration.
 mkdir -p "$BUILDROOT/usr/share/factory"
-cp --archive --no-target-directory --update=none \
+cp --archive --no-target-directory \
     "$BUILDROOT/etc" "$BUILDROOT/usr/share/factory/etc"
 ln -sr "$BUILDROOT/usr" "$BUILDROOT/usr/share/factory/usr"
