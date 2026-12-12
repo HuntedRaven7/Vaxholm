@@ -72,4 +72,12 @@ if [[ ! -f mkosi.extra/usr/lib/systemd/import-pubring.pgp ]]; then
     status=1
 fi
 
+installer=mkosi.profiles/installer/mkosi.conf
+if ! grep -Eq '^[[:space:]]+root=tmpfs$' "$installer" || \
+   ! grep -Eq '^[[:space:]]+mount\.usr=dissect$' "$installer" || \
+   grep -Eq '^[[:space:]]+root=dissect$' "$installer"; then
+    echo "error: $installer must use root=tmpfs with mount.usr=dissect" >&2
+    status=1
+fi
+
 exit "$status"
