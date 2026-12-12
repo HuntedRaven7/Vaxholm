@@ -1,0 +1,3 @@
+[Flatpak Preinstall ai.storyteller.vectorcraft]
+Branch=stable
+IsRuntime=false

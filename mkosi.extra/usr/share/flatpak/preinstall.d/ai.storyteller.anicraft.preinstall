@@ -1,0 +1,3 @@
+[Flatpak Preinstall ai.storyteller.anicraft]
+Branch=stable
+IsRuntime=false

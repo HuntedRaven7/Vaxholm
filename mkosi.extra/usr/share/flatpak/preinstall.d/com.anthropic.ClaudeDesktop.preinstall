@@ -1,0 +1,3 @@
+[Flatpak Preinstall com.anthropic.ClaudeDesktop]
+Branch=stable
+IsRuntime=false

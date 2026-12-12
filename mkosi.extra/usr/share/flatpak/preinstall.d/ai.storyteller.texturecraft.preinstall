@@ -1,0 +1,3 @@
+[Flatpak Preinstall ai.storyteller.texturecraft]
+Branch=stable
+IsRuntime=false

@@ -1,0 +1,3 @@
+[Flatpak Preinstall com.openai.ChatGPT]
+Branch=stable
+IsRuntime=false

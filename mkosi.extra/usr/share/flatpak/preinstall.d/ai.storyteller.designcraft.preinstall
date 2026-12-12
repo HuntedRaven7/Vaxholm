@@ -1,0 +1,3 @@
+[Flatpak Preinstall ai.storyteller.designcraft]
+Branch=stable
+IsRuntime=false

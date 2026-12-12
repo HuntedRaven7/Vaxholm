@@ -1,0 +1,3 @@
+[Flatpak Preinstall ai.storyteller.photocraft]
+Branch=stable
+IsRuntime=false
