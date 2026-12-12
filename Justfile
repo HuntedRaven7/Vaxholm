@@ -65,8 +65,9 @@ build-installer profile:
     set -euo pipefail
     just build "{{profile}}"
     uki=$(ls -t mkosi.output/vaxholm-{{profile}}_*.efi | head -n1)
-    mkdir -p mkosi.profiles/installer/mkosi.extra/efi/EFI/Linux
-    cp "$uki" mkosi.profiles/installer/mkosi.extra/efi/EFI/Linux/vaxholm-workstation.efi
+    # Keep the disk UKI outside EFI/Linux so systemd-boot only offers the installer UKI.
+    mkdir -p mkosi.profiles/installer/mkosi.extra/efi/vaxholm
+    cp "$uki" mkosi.profiles/installer/mkosi.extra/efi/vaxholm/vaxholm-workstation.efi
     args=(--profile base --profile installer --image-version "$(date -u +%Y%m%d%H%M%S)" -f)
     if [[ "{{use_container}}" == 1 ]]; then
         just build-container-image
