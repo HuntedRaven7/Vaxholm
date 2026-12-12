@@ -18,7 +18,7 @@
   "customManagers": [
     {
       "customType": "regex",
-      "managerFilePatterns": ["/^packages/voxtype/PKGBUILD$/"],
+      "managerFilePatterns": ["/^packages/voxtype-bin/PKGBUILD$/"],
       "matchStrings": ["^pkgver=(?<currentValue>\\d+\\.\\d+\\.\\d+)$"],
       "datasourceTemplate": "github-releases",
       "depNameTemplate": "peteonrails/voxtype",
