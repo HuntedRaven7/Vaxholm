@@ -115,7 +115,7 @@ jobs:
       - name: Boot smoke test
         run: |
           image=$(find mkosi.output -maxdepth 1 -name 'vaxholm-workstation_*.raw' -printf '%T@ %p\n' | sort -nr | head -n1 | cut -d' ' -f2-)
-          bios=$(find /usr/share/OVMF -maxdepth 1 -name 'OVMF_CODE*.fd' | head -n1)
+          bios=$(find /usr/share/OVMF -maxdepth 1 \( -name 'OVMF_CODE_4M.fd' -o -name 'OVMF_CODE.fd' \) | head -n1)
           set +e
           timeout 60 qemu-system-x86_64 -nographic -no-reboot -m 2048 \
             -bios "$bios" -drive "file=$image,format=raw" > boot.log 2>&1
