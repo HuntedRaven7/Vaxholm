@@ -54,70 +54,25 @@ build() {
   export RUSTUP_TOOLCHAIN=stable
   export CARGO_PROFILE_RELEASE_LTO=false
   export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=8
-  export CC=clang
-  export CXX=clang++
-  export CMAKE_BUILD_PARALLEL_LEVEL="${CMAKE_BUILD_PARALLEL_LEVEL:-4}"
   export GIT_CEILING_DIRECTORIES="$srcdir"
   export RUSTFLAGS="${RUSTFLAGS} --remap-path-prefix=$srcdir/="
   export CFLAGS="${CFLAGS} -ffile-prefix-map=$srcdir/="
   export CXXFLAGS="${CXXFLAGS} -ffile-prefix-map=$srcdir/="
-  export GGML_NATIVE=OFF
 
-  local gguf=gguf,cohere-gguf,parakeet-gguf
-
-  _cargo_in target build --frozen --release --bin voxtype --features "$gguf"
-  _cargo_in target build --frozen --release -p voxtype-gguf-worker
-  _cargo_in target-vulkan build --frozen --release --bin voxtype --features gpu-vulkan
-  _cargo_in target-vulkan build --frozen --release -p voxtype-gguf-worker --features vulkan
-  _cargo_in target-onnx build --frozen --release --bin voxtype \
-    --features "parakeet-load-dynamic,moonshine,sensevoice,paraformer,dolphin,omnilingual,cohere,ml-diarization,$gguf"
-  _cargo_in target build --frozen --release \
-    --bin voxtype-osd \
-    --bin voxtype-osd-gtk4 \
-    --bin voxtype-osd-native \
-    --bin voxtype-osd-quickshell \
-    --bin voxtype-audio-bridge \
-    --bin voxtype-meetings-gtk4 \
-    --features osd-gtk4,osd-native,meetings-gtk4
+  # Default features only: avoid the multi-hour transcribe.cpp GPU builds.
+  _cargo_in target build --frozen --release --bin voxtype
   _cargo_in target --frozen xtask man target/man
 }
 
 package() {
   cd "$_srcname"
 
-  install -Dm755 target/release/voxtype "$pkgdir/usr/lib/voxtype/voxtype-native"
-  install -Dm755 target-vulkan/release/voxtype "$pkgdir/usr/lib/voxtype/voxtype-vulkan"
-  install -Dm755 target-onnx/release/voxtype "$pkgdir/usr/lib/voxtype/voxtype-onnx"
-  install -Dm755 target/release/voxtype-gguf-worker \
-    "$pkgdir/usr/lib/voxtype/voxtype-gguf-worker"
-  install -Dm755 target-vulkan/release/voxtype-gguf-worker \
-    "$pkgdir/usr/lib/voxtype/voxtype-gguf-worker-vulkan"
-
-  install -Dm755 -t "$pkgdir/usr/lib/voxtype" \
-    target/release/voxtype-osd \
-    target/release/voxtype-osd-gtk4 \
-    target/release/voxtype-osd-native \
-    target/release/voxtype-osd-quickshell \
-    target/release/voxtype-audio-bridge \
-    target/release/voxtype-meetings-gtk4
-  ln -s /usr/lib/voxtype/voxtype-native "$pkgdir/usr/bin/voxtype"
-  ln -s /usr/lib/voxtype/voxtype-osd "$pkgdir/usr/bin/voxtype-osd"
-
-  local tree dest
-  for tree in quickshell:quickshell examples/osd-packages:osd examples/osd-recipes:osd-recipes; do
-    dest="$pkgdir/usr/share/voxtype/${tree#*:}"
-    install -d "$dest"
-    cp -a "${tree%%:*}/." "$dest/"
-    find "$dest" -mindepth 1 \( -name '.*' -o -name '*~' \) -prune -exec rm -rf {} +
-    find "$dest" -type d -exec chmod 755 {} +
-    find "$dest" -type f -exec chmod 644 {} +
-  done
+  install -Dm755 target/release/voxtype "$pkgdir/usr/bin/voxtype"
 
   install -Dm755 packaging/scripts/voxtype-configure-launcher \
     "$pkgdir/usr/bin/voxtype-configure-launcher"
-  install -Dm644 -t "$pkgdir/usr/share/applications" \
-    packaging/voxtype-configure.desktop \
-    packaging/voxtype-meetings.desktop
+  install -Dm644 packaging/voxtype-configure.desktop \
+    "$pkgdir/usr/share/applications/voxtype-configure.desktop"
   install -Dm644 assets/icon.svg \
     "$pkgdir/usr/share/icons/hicolor/scalable/apps/voxtype.svg"
   install -Dm644 assets/icon.png \
