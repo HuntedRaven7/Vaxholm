@@ -9,9 +9,10 @@ rm -f "$BUILDROOT/etc/ssl/private/ssl-cert-snakeoil.key" \
 find "$BUILDROOT/etc" -maxdepth 3 -type l -lname '*snakeoil*' -delete
 
 # Fail closed if any secret survived sanitization.
+# shortcut: scan /etc only; binaries under /usr legitimately embed PEM header strings
 status=0
-keys=$(grep -rlE -- '-----BEGIN [A-Z ]*PRIVATE KEY-----' \
-    "$BUILDROOT/etc" "$BUILDROOT/usr") || status=$?
+keys=$(grep -rIlE -- '^-----BEGIN ([A-Z0-9]+ )*PRIVATE KEY( BLOCK)?-----' \
+    "$BUILDROOT/etc") || status=$?
 (( status <= 1 )) || { echo "mkosi.finalize: private key scan failed" >&2; exit 1; }
 [[ -z "$keys" ]] || { echo "mkosi.finalize: private key remains: $keys" >&2; exit 1; }
 

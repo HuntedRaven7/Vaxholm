@@ -2,11 +2,9 @@
 Description=OCI to DDI proxy for system updates
 
 [Container]
-Image=ghcr.io/tulilirockz/oras-proxy:latest
-AutoUpdate=registry
+Image=ghcr.io/tulilirockz/oras-proxy@sha256:6fdcd00fc226a3b536228ee04506f850a823d4315be7360af451368123adbfa0
 PublishPort=9676:9676
 Environment=ORAS_PROXY_REGISTRY=ghcr.io/huntedraven7/vaxholm
-Environment=ORAS_PROXY_LOG_LEVEL=info
 
 [Service]
 Restart=on-failure

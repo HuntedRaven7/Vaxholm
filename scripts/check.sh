@@ -92,4 +92,11 @@ if ! grep -Fxq 'FailureAction=' "$service_dropin" || \
     status=1
 fi
 
+quadlet=mkosi.extra/etc/containers/systemd/oras-proxy.container
+if ! grep -Eq '^Image=ghcr\.io/tulilirockz/oras-proxy@sha256:[0-9a-f]{64}$' "$quadlet" || \
+   grep -Fq 'oras-proxy:latest' "$quadlet"; then
+    echo "error: $quadlet must pin oras-proxy by digest" >&2
+    status=1
+fi
+
 exit "$status"
