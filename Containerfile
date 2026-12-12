@@ -50,6 +50,7 @@ RUN pacman -Syu --noconfirm --needed \
         spirv-headers \
         spirv-tools \
         stb \
+        sudo \
         systemd-libs \
         systemd-ukify \
         tomlplusplus \

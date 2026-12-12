@@ -27,6 +27,13 @@
     },
     {
       "customType": "regex",
+      "managerFilePatterns": ["/^packages/homebrew/PKGBUILD$/"],
+      "matchStrings": ["^pkgver=(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "Homebrew/brew"
+    },
+    {
+      "customType": "regex",
       "managerFilePatterns": ["/(^|/)oras-proxy\\.container$/"],
       "matchStrings": ["^Image=(?<depName>[^:]+):(?<currentValue>[^\\s]+)$"],
       "datasourceTemplate": "docker"
