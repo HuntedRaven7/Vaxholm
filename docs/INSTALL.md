@@ -36,6 +36,15 @@ sudo systemd-repart --dry-run=no /dev/<disk>
 
 `systemd-repart` grows `root` and `home` to fill the disk on first boot because their definitions are installed under `/usr/lib/repart.d/`. Confirm the target device before running `dd`.
 
+For a USB that runs stock `systemd-sysinstall`, build the local-only installer image after a workstation build:
+
+```sh
+just build-installer workstation
+sudo dd if=mkosi.output/vaxholm-installer_<version>_x86-64.raw of=/dev/<usb> bs=4M status=progress conv=fsync
+```
+
+CI builds only the workstation image; the installer profile is never published.
+
 ## Updates
 
 Both images ship an oras-proxy quadlet that exposes `ghcr.io/huntedraven7/vaxholm` at `http://oras-proxy:9676/`. Drop-in files under `/usr/lib/sysupdate.d/` already point at that address. On a machine with a different proxy host, replace the `Path=` line in those four transfer files with the real address.

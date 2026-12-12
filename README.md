@@ -29,6 +29,7 @@ There is no ISO build. mkosi has no ISO output format (upstream issue #1220), an
 mkosi genkey              # once; keep mkosi.key private
 just check                # syntax and config checks
 just build workstation
+just build-installer workstation   # local-only USB installer image; CI never builds this
 ```
 
 See [docs/INSTALL.md](docs/INSTALL.md) for first-install, updates, key handling and signing.

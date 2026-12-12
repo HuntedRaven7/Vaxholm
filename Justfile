@@ -60,6 +60,24 @@ build-testing profile:
     fi
     exec {{mkosi}} "${args[@]}"
 
+build-installer profile:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    just build "{{profile}}"
+    uki=$(ls -t mkosi.output/vaxholm-{{profile}}_*.efi | head -n1)
+    mkdir -p mkosi.profiles/installer/mkosi.extra/efi/EFI/Linux
+    cp "$uki" mkosi.profiles/installer/mkosi.extra/efi/EFI/Linux/vaxholm-workstation.efi
+    args=(--profile base --profile installer --image-version "$(date -u +%Y%m%d%H%M%S)" -f)
+    if [[ "{{use_container}}" == 1 ]]; then
+        just build-container-image
+        args+=(--tools-tree= --build-package=)
+        exec podman run --rm --security-opt label=disable --privileged \
+            --tmpfs /tmp:rw,exec,size=16g \
+            -v "$PWD:/work" -w /work {{container_image}} \
+            bash -c 'mkosi -f clean && exec mkosi "$@"' mkosi "${args[@]}"
+    fi
+    exec {{mkosi}} "${args[@]}"
+
 scan:
     ./scripts/scan.sh {{output}}
 

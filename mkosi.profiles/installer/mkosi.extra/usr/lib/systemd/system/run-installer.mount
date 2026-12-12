@@ -1,0 +1,11 @@
+[Unit]
+Before=systemd-sysinstall.service
+
+[Mount]
+What=/dev/disk/by-partlabel/vaxholm-installer-esp
+Where=/run/installer
+Type=vfat
+Options=fmask=0133,dmask=0022
+
+[Install]
+WantedBy=system-install.target
