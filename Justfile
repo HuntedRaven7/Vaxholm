@@ -64,20 +64,24 @@ build-installer profile:
     #!/usr/bin/env bash
     set -euo pipefail
     just build "{{profile}}"
-    uki=$(ls -t mkosi.output/vaxholm-{{profile}}_*.efi | head -n1)
+    payload=$(mktemp -d "$PWD/.installer-payload.XXXXXX")
+    trap 'rm -rf "$payload"' EXIT
+    payload_rel=${payload##*/}
+    mkdir -p "$payload/efi/vaxholm"
     # Keep the disk UKI outside EFI/Linux so systemd-boot only offers the installer UKI.
-    mkdir -p mkosi.profiles/installer/mkosi.extra/efi/vaxholm
-    cp "$uki" mkosi.profiles/installer/mkosi.extra/efi/vaxholm/vaxholm-workstation.efi
-    args=(--profile base --profile installer --image-version "$(date -u +%Y%m%d%H%M%S)" -f)
+    uki=$(find mkosi.output -maxdepth 1 -type f -name 'vaxholm-{{profile}}_*.efi' -printf '%T@\t%p\n' | sort -rn | head -n1 | cut -f2-)
+    cp "$uki" "$payload/efi/vaxholm/vaxholm-workstation.efi"
+    args=(--profile base --profile installer --image-version "$(date -u +%Y%m%d%H%M%S)" -f "--extra-tree=$payload_rel:/")
     if [[ "{{use_container}}" == 1 ]]; then
         just build-container-image
         args+=(--tools-tree= --build-package=)
-        exec podman run --rm --security-opt label=disable --privileged \
+        podman run --rm --security-opt label=disable --privileged \
             --tmpfs /tmp:rw,exec,size=16g \
             -v "$PWD:/work" -w /work {{container_image}} \
             bash -c 'mkosi -f clean && exec mkosi "$@"' mkosi "${args[@]}"
+    else
+        {{mkosi}} "${args[@]}"
     fi
-    exec {{mkosi}} "${args[@]}"
 
 scan:
     ./scripts/scan.sh {{output}}
