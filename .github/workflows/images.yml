@@ -114,7 +114,7 @@ jobs:
           key: vaxholm-${{ matrix.profile }}-${{ hashFiles('mkosi.conf', 'mkosi.build', 'mkosi.profiles/**', 'packages/**') }}-${{ github.sha }}
       - name: Boot smoke test
         run: |
-          image=$(find mkosi.output -maxdepth 1 -name 'vaxholm-workstation_*.raw' -printf '%T@ %p\n' | sort -nr | head -n1 | cut -d' ' -f2-)
+          image=$(find mkosi.output -maxdepth 1 -name 'vaxholm-workstation_*_x86-64.raw' -printf '%T@ %p\n' | sort -nr | head -n1 | cut -d' ' -f2-)
           code=$(find /usr/share/OVMF -maxdepth 1 -name 'OVMF_CODE_4M.fd' -print -quit)
           vars=$(mktemp)
           cp /usr/share/OVMF/OVMF_VARS_4M.fd "$vars"
