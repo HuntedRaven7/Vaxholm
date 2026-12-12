@@ -1,5 +1,6 @@
 [Transfer]
 ProtectVersion=%A
+Verify=true
 
 [Source]
 Type=url-file
