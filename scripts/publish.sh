@@ -7,6 +7,11 @@ output=${1:-mkosi.output}
 cd "$output"
 shopt -s nullglob
 
+refs=()
+names=()
+platforms=()
+repos=()
+
 for artifact in *; do
     name=$artifact
 
@@ -38,10 +43,36 @@ for artifact in *; do
 
     platform=amd64
     [[ $arch == aarch64 ]] && platform=arm64
-    reference="$registry/$repo:$tag"
-
-    oras push --artifact-platform "linux/$platform" "$reference" "$name"
-    if [[ ${COSIGN:-1} == 1 ]] && command -v cosign >/dev/null 2>&1; then
-        cosign sign --yes "$reference"
-    fi
+    refs+=("$registry/$repo:$tag")
+    names+=("$name")
+    platforms+=("linux/$platform")
+    repos+=("$repo")
 done
+
+manifest=$(mktemp)
+trap 'rm -f "$manifest"' EXIT
+for i in "${!refs[@]}"; do
+    printf '%s\t%s\t%s\n' "${refs[$i]}" "${names[$i]}" "${platforms[$i]}" >> "$manifest"
+done
+printf '%s\n' "${refs[@]}" > ../publish.refs
+
+running=0
+while IFS=$'\t' read -r ref name platform; do
+    oras push --artifact-platform "$platform" "$ref" "$name" &
+    running=$((running + 1))
+    if (( running >= 8 )); then
+        wait -n
+        running=$((running - 1))
+    fi
+done < "$manifest"
+wait
+
+if [[ ${COSIGN:-1} == 1 ]] && command -v cosign >/dev/null 2>&1; then
+    declare -A signed=()
+    for i in "${!refs[@]}"; do
+        repo=${repos[$i]}
+        [[ -n ${signed[$repo]:-} ]] && continue
+        signed[$repo]=1
+        cosign sign --yes "${refs[$i]}"
+    done
+fi
