@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- mkosi main branch (`MinimumVersion=26~devel`). Arch packages are built inside mkosi's tools tree, so the host does not need pacman.
+- mkosi at the commit in `.github/mkosi.pin` (`MinimumVersion=26~devel`); CI installs that exact commit. Arch packages are built inside mkosi's tools tree, so the host does not need pacman.
 - `just`, `oras`, `cosign`, `syft`, `trivy`, `gpg` for the full workflow.
 - x86-64 for the workstation image; several packages in the full desktop set are x86-64 only.
 
@@ -47,7 +47,7 @@ CI builds only the workstation image; the installer profile is never published.
 
 ## Updates
 
-Both images ship an oras-proxy quadlet that exposes `ghcr.io/huntedraven7/vaxholm` at `http://oras-proxy:9676/`. Drop-in files under `/usr/lib/sysupdate.d/` already point at that address. On a machine with a different proxy host, replace the `Path=` line in those four transfer files with the real address.
+Both images ship an oras-proxy quadlet that exposes `ghcr.io/huntedraven7/vaxholm` at `http://oras-proxy:9676/`. The `mkosi.sysupdate/` files define the build-time partition transfers; the installed OTA transfers are the `mkosi.extra/usr/lib/sysupdate.d/*.transfer` files, which have `Verify=true` and validate signatures with the vendored `/usr/lib/systemd/import-pubring.pgp`. On a machine with a different proxy host, replace the `Path=` line in those four installed transfer files with the real address.
 
 Check and apply updates:
 
@@ -66,7 +66,7 @@ just checksums
 just publish
 ```
 
-`publish` pushes each artifact to `$IMAGE_REGISTRY/<component>:<version>_<arch>[_<guid>]` with `oras`, then signs each reference with `cosign`. Both channels use `IMAGE_REGISTRY=ghcr.io/huntedraven7/vaxholm`; testing versions are prefixed with `testing-` so they live beside stable versions in the same package, for example `ghcr.io/huntedraven7/vaxholm/workstation:testing-20261211190000_x86-64`. Set `COSIGN=0` to skip signing locally. `checksums.sh` signs `SHA256SUMS` with `GPG_KEY_ID` when that variable is set.
+`publish` pushes each artifact to an immutable version tag `$IMAGE_REGISTRY/<component>:<version>_<arch>[_<guid>]` with `oras`, resolves the manifest digest, writes `publish.digests` as `image<TAB>digest<TAB>repo` and `publish.refs` as `repository@digest` lines, then signs each unique digest with `cosign`. CI verifies those signatures before moving the digest to the `testing` or `stable` channel tag and attests the SBOM to the canonical digest. Both channels use `IMAGE_REGISTRY=ghcr.io/huntedraven7/vaxholm`; testing versions are prefixed with `testing-`, for example `ghcr.io/huntedraven7/vaxholm/workstation:testing-20261211190000_x86-64`. Set `COSIGN=0` to skip signing locally. `checksums.sh` signs `SHA256SUMS` with `GPG_KEY_ID` when that variable is set; CI publishes `SHA256SUMS` and `SHA256SUMS.gpg` to versioned immutable tags and signs them with cosign. Verify a download with `gpg --verify SHA256SUMS.gpg SHA256SUMS` after importing the corresponding public key.
 
 ## Workstation session
 

@@ -1,5 +1,7 @@
 /mkosi.output/
 /publish.refs
+/publish.digests
+/.installer-payload.*/
 /mkosi.profiles/installer/mkosi.extra/efi/
 /mkosi.cache/
 /mkosi.builddir/

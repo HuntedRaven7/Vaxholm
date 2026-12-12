@@ -3,15 +3,20 @@ name: images
 on:
   push:
     branches: [testing, stable]
+    paths-ignore:
+      - 'docs/**'
+      - 'README.md'
+      - '.github/ISSUE_TEMPLATE/**'
   pull_request:
+    paths-ignore:
+      - 'docs/**'
+      - 'README.md'
+      - '.github/ISSUE_TEMPLATE/**'
   workflow_dispatch:
   schedule:
     - cron: '0 3 * * 1'
 
-permissions:
-  contents: read
-  packages: write
-  id-token: write
+permissions: {}
 
 concurrency:
   group: images-${{ github.ref }}
@@ -20,32 +25,43 @@ concurrency:
 jobs:
   checks:
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.13'
       - name: Install mkosi
         run: |
-          sudo "$(which python3)" -m pip install 'git+https://github.com/systemd/mkosi.git'
+          pin=$(cat .github/mkosi.pin)
+          sudo "$(which python3)" -m pip install "git+https://github.com/systemd/mkosi.git@$pin"
       - uses: extractions/setup-just@f8a3cce218d9f83db3a2ecd90e41ac3de6cdfd9b # v3
       - name: Install linters
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends shellcheck golang-go
-          go install github.com/rhysd/actionlint/cmd/actionlint@latest
+          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
           echo "$HOME/go/bin" >> "$GITHUB_PATH"
       - run: just check
 
   build:
     needs: checks
     runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
         profile: [workstation]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - name: Select channel
         run: |
           channel=dev
@@ -59,17 +75,20 @@ jobs:
           python-version: '3.13'
       - name: Install mkosi
         run: |
-          sudo "$(which python3)" -m pip install 'git+https://github.com/systemd/mkosi.git'
+          pin=$(cat .github/mkosi.pin)
+          sudo "$(which python3)" -m pip install "git+https://github.com/systemd/mkosi.git@$pin"
       - uses: extractions/setup-just@f8a3cce218d9f83db3a2ecd90e41ac3de6cdfd9b # v3
       - uses: oras-project/setup-oras@ac735097e22fe643015b0d19645f7c9a69942128 # v2
+        with:
+          version: '1.4.0'
       - name: Install filesystem tools
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends dosfstools erofs-utils btrfs-progs mtools qemu-system-x86 ovmf
       - name: Install scanners and cosign
         run: |
-          curl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh | sudo sh -s -- -b /usr/local/bin
-          curl -sSfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sudo sh -s -- -b /usr/local/bin
-          curl -sSfL https://github.com/sigstore/cosign/releases/latest/download/cosign-linux-amd64 | sudo tee /usr/local/bin/cosign >/dev/null
+          curl -sSfL https://github.com/sigstore/cosign/releases/download/v2.6.2/cosign-linux-amd64 | sudo tee /usr/local/bin/cosign >/dev/null
           sudo chmod +x /usr/local/bin/cosign
+          curl -sSfL https://raw.githubusercontent.com/anchore/syft/v1.57.2/install.sh | sudo sh -s -- -b /usr/local/bin -v v1.57.2
+          curl -sSfL https://raw.githubusercontent.com/aquasecurity/trivy/v0.77.0/contrib/install.sh | sudo sh -s -- -b /usr/local/bin v0.77.0
       - name: Render configuration
         run: mkosi cat-config --debug > /dev/null
       - name: Restore mkosi cache
@@ -95,11 +114,12 @@ jobs:
       - name: Build image
         env:
           VAXHOLM_BUILD_CONTAINER: "0"
+          PROFILE: ${{ matrix.profile }}
         run: |
           if [[ "$CHANNEL" == testing ]]; then
-            sudo env PATH="$PATH" just build-testing ${{ matrix.profile }}
+            sudo env PATH="$PATH" just build-testing "$PROFILE"
           else
-            sudo env PATH="$PATH" just build ${{ matrix.profile }}
+            sudo env PATH="$PATH" just build "$PROFILE"
           fi
       - name: Save mkosi cache
         if: always()
@@ -149,24 +169,109 @@ jobs:
             printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --import
           fi
           just checksums
-      - name: Publish
-        if: github.event_name == 'push' && (github.ref == 'refs/heads/testing' || github.ref == 'refs/heads/stable')
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          echo "$GITHUB_TOKEN" | oras login ghcr.io -u "${{ github.actor }}" --password-stdin
-          just publish
-          oras push "$IMAGE_REGISTRY/sha256sums:latest" SHA256SUMS
-          if [[ -f SHA256SUMS.gpg ]]; then
-            oras push "$IMAGE_REGISTRY/sha256sums-gpg:latest" SHA256SUMS.gpg
-          fi
-      - name: Attest SBOM
-        if: github.event_name == 'push' && (github.ref == 'refs/heads/testing' || github.ref == 'refs/heads/stable')
-        run: |
-          cosign attest --yes --predicate sbom.spdx.json --type spdxjson "$(head -n1 publish.refs)"
       - name: Upload image artifacts
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: image-${{ matrix.profile }}
           path: mkosi.output/*
           if-no-files-found: error
+      - name: Upload publish metadata
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: publish-meta-${{ matrix.profile }}
+          path: |
+            publish.refs
+            publish.digests
+            sbom.spdx.json
+            SHA256SUMS
+            SHA256SUMS.gpg
+          if-no-files-found: ignore
+
+  publish:
+    needs: build
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/testing' || github.ref == 'refs/heads/stable')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    env:
+      IMAGE_REGISTRY: ghcr.io/huntedraven7/vaxholm
+      COSIGN_OIDC_ISSUER: https://token.actions.githubusercontent.com
+      COSIGN_IDENTITY_REGEXP: '^https://github\.com/HuntedRaven7/Vaxholm\.mkosi/\.github/workflows/images\.yml@refs/heads/(testing|stable)$'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: extractions/setup-just@f8a3cce218d9f83db3a2ecd90e41ac3de6cdfd9b # v3
+      - uses: oras-project/setup-oras@ac735097e22fe643015b0d19645f7c9a69942128 # v2
+        with:
+          version: '1.4.0'
+      - name: Install cosign
+        run: |
+          curl -sSfL https://github.com/sigstore/cosign/releases/download/v2.6.2/cosign-linux-amd64 | sudo tee /usr/local/bin/cosign >/dev/null
+          sudo chmod +x /usr/local/bin/cosign
+      - name: Select channel
+        run: |
+          channel=dev
+          [[ "$GITHUB_REF_NAME" == testing ]] && channel=testing
+          [[ "$GITHUB_REF_NAME" == stable ]] && channel=stable
+          echo "CHANNEL=$channel" >> "$GITHUB_ENV"
+      - name: Download image artifacts
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: image-workstation
+          path: mkosi.output
+      - name: Download publish metadata
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: publish-meta-workstation
+          path: .
+      - name: Login and publish images
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GITHUB_TOKEN" | oras login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          just publish
+      - name: Publish and sign checksums
+        run: |
+          : > checksum.refs
+          read -r image _ < publish.digests
+          version=${image##*:}
+          [[ -n "$version" && "$version" != "$image" ]] || { echo "no version in $image" >&2; exit 1; }
+          for file in SHA256SUMS SHA256SUMS.gpg; do
+            [[ -f "$file" ]] || continue
+            repo=sha256sums
+            [[ "$file" == *.gpg ]] && repo=sha256sums-gpg
+            ref="$IMAGE_REGISTRY/$repo:$version"
+            oras push "$ref" "$file"
+            digest=$(oras resolve "$ref")
+            [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "invalid digest for $ref: $digest" >&2; exit 1; }
+            printf '%s@%s\n' "$ref" "$digest" >> checksum.refs
+            cosign sign --yes "$IMAGE_REGISTRY/$repo@$digest"
+          done
+      - name: Verify, promote and attest
+        run: |
+          verify_all() {
+            while IFS=$'\t' read -r _ digest repo; do
+              [[ -n "$repo" ]] || continue
+              cosign verify "$IMAGE_REGISTRY/$repo@$digest" \
+                --certificate-oidc-issuer "$COSIGN_OIDC_ISSUER" \
+                --certificate-identity-regexp "$COSIGN_IDENTITY_REGEXP" >/dev/null
+            done < publish.digests
+            while read -r target; do
+              cosign verify "$target" \
+                --certificate-oidc-issuer "$COSIGN_OIDC_ISSUER" \
+                --certificate-identity-regexp "$COSIGN_IDENTITY_REGEXP" >/dev/null
+            done < checksum.refs
+          }
+          verify_all
+          while IFS=$'\t' read -r _ digest repo; do
+            oras tag "$IMAGE_REGISTRY/$repo@$digest" "$CHANNEL"
+            resolved=$(oras resolve "$IMAGE_REGISTRY/$repo:$CHANNEL")
+            [[ "$resolved" == "$digest" ]] || { echo "channel $repo:$CHANNEL resolved to $resolved, expected $digest" >&2; exit 1; }
+          done < publish.digests
+          cosign attest --yes --predicate sbom.spdx.json --type spdxjson "$(head -n1 publish.refs)"
+          verify_all

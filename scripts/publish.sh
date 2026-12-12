@@ -49,30 +49,63 @@ for artifact in *; do
     repos+=("$repo")
 done
 
-manifest=$(mktemp)
-trap 'rm -f "$manifest"' EXIT
-for i in "${!refs[@]}"; do
-    printf '%s\t%s\t%s\n' "${refs[$i]}" "${names[$i]}" "${platforms[$i]}" >> "$manifest"
-done
-printf '%s\n' "${refs[@]}" > ../publish.refs
+if (( ${#refs[@]} == 0 )); then
+    echo "no artifacts to publish in $output" >&2
+    exit 1
+fi
 
+results=$(mktemp -d)
+trap 'rm -rf "$results"' EXIT
+
+status=0
+pids=()
 running=0
-while IFS=$'\t' read -r ref name platform; do
-    oras push --artifact-platform "$platform" "$ref" "$name" &
+for i in "${!refs[@]}"; do
+    (
+        ref=${refs[$i]}
+        log=$results/$i.log
+        if ! oras push --artifact-platform "${platforms[$i]}" "$ref" "${names[$i]}" > "$log" 2>&1; then
+            cat "$log" >&2
+            exit 1
+        fi
+        pushed=$(grep -oE 'Digest:[[:space:]]+sha256:[0-9a-f]{64}' "$log" | tail -n1 | awk '{print $2}')
+        digest=$(oras resolve "$ref")
+        if [[ ! $digest =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "invalid digest for $ref: $digest" >&2
+            exit 1
+        fi
+        if [[ -n $pushed && $pushed != "$digest" ]]; then
+            echo "digest mismatch for $ref: pushed $pushed, resolved $digest" >&2
+            exit 1
+        fi
+        printf '%s\t%s\t%s\n' "$ref" "$digest" "${repos[$i]}" > "$results/$i"
+    ) &
+    pids+=("$!")
     running=$((running + 1))
     if (( running >= 8 )); then
-        wait -n
-        running=$((running - 1))
+        for pid in "${pids[@]}"; do
+            wait "$pid" || status=1
+        done
+        pids=()
+        running=0
     fi
-done < "$manifest"
-wait
+done
+for pid in "${pids[@]}"; do
+    wait "$pid" || status=1
+done
+(( status == 0 )) || exit 1
+
+: > ../publish.digests
+declare -A canonical=()
+for i in "${!refs[@]}"; do
+    IFS=$'\t' read -r ref digest repo < "$results/$i"
+    printf '%s\t%s\t%s\n' "$ref" "$digest" "$repo" >> ../publish.digests
+    canonical["$registry/$repo@$digest"]=1
+done
+printf '%s\n' "${!canonical[@]}" | sort > ../publish.refs
 
 if [[ ${COSIGN:-1} == 1 ]] && command -v cosign >/dev/null 2>&1; then
-    declare -A signed=()
-    for i in "${!refs[@]}"; do
-        repo=${repos[$i]}
-        [[ -n ${signed[$repo]:-} ]] && continue
-        signed[$repo]=1
-        cosign sign --yes "${refs[$i]}"
+    for target in "${!canonical[@]}"; do
+        cosign sign --yes "$target"
     done
 fi
