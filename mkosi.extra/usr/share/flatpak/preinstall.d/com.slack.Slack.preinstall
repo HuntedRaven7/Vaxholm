@@ -1,0 +1,3 @@
+[Flatpak Preinstall com.slack.Slack]
+Branch=stable
+IsRuntime=false
