@@ -2,7 +2,7 @@
 set -uo pipefail
 
 status=0
-for file in scripts/*.sh mkosi.build; do
+for file in scripts/*.sh mkosi.prepare; do
     bash -n "$file" || status=1
 done
 for file in packages/*/PKGBUILD; do
@@ -10,7 +10,7 @@ for file in packages/*/PKGBUILD; do
 done
 
 if command -v shellcheck >/dev/null 2>&1; then
-    shellcheck -x scripts/*.sh mkosi.build || status=1
+    shellcheck -x scripts/*.sh mkosi.prepare || status=1
 fi
 if command -v actionlint >/dev/null 2>&1; then
     actionlint || status=1
