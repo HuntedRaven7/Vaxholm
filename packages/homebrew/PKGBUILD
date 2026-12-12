@@ -21,6 +21,8 @@ sha512sums=('SKIP'
 
 prepare() {
     patch < install.patch ${pkgname}/install.sh
+    # mkosi runs package builds as root; allow the upstream installer to proceed.
+    sed -i '/abort "Don.t run this as root!"/d' "${pkgname}/install.sh"
 }
 
 build() {
