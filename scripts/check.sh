@@ -80,4 +80,16 @@ if ! grep -Eq '^[[:space:]]+root=tmpfs$' "$installer" || \
     status=1
 fi
 
+target_dropin=mkosi.profiles/installer/mkosi.extra/usr/lib/systemd/system/system-install.target.d/10-vaxholm-installer.conf
+service_dropin=mkosi.profiles/installer/mkosi.extra/usr/lib/systemd/system/systemd-sysinstall.service.d/10-vaxholm-installer.conf
+if ! grep -Fxq 'Wants=systemd-sysinstall.service' "$target_dropin"; then
+    echo "error: $target_dropin must pull in systemd-sysinstall.service" >&2
+    status=1
+fi
+if ! grep -Fxq 'FailureAction=' "$service_dropin" || \
+   ! grep -Fq 'run-installer.mount' "$service_dropin"; then
+    echo "error: $service_dropin must order after run-installer.mount and clear FailureAction" >&2
+    status=1
+fi
+
 exit "$status"
